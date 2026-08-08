@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description" content="A special birthday celebration made just for Astha." />
+  <meta name="theme-color" content="#fff5f8" />
+  <meta property="og:title" content="A Little Celebration for Astha ❤️" />
+  <meta property="og:description" content="A special birthday celebration made just for Astha." />
+  <meta property="og:type" content="website" />
+  <title>A Little Celebration for Astha ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-heart"></div>
+      <p class="loader-text">Preparing something beautiful...</p>
+      <p class="loader-sub">For someone very special ✨</p>
+    </div>
+  </div>
+
+  <!-- String Lights -->
+  <div class="string-lights" aria-hidden="true">
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+    <div class="light-bulb"></div>
+  </div>
+
+  <!-- Floating Balloons -->
+  <div class="balloons-container" aria-hidden="true" id="balloons"></div>
+
+  <!-- Floating Decorations -->
+  <div class="floating-decor" aria-hidden="true" id="floatingDecor"></div>
+
+  <!-- Music Control -->
+  <div class="music-control" id="musicControl">
+    <button class="music-btn" id="musicToggle" aria-label="Play music">
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+    <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.05" value="0.6" aria-label="Volume" />
+  </div>
+
+  <main id="mainContent">
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <p class="hero-eyebrow">Today is all about you ✨</p>
+        <h1 class="hero-title">
+          <span class="happy">HAPPY</span>
+          <span class="birthday">BIRTHDAY</span>
+        </h1>
+        <h2 class="hero-name" id="heroName">Astha</h2>
+        <button class="btn-celebrate" id="btnCelebrate" aria-label="Let's Celebrate">
+          <span>LET'S CELEBRATE</span>
+          <span class="btn-emoji">🎉</span>
+        </button>
+      </div>
+      <div class="hero-particles" id="heroParticles" aria-hidden="true"></div>
+    </section>
+
+    <!-- Celebration Overlay -->
+    <div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true">
+      <div class="celebration-message">
+        <p>Today deserves a celebration as beautiful as you are.</p>
+      </div>
+    </div>
+
+    <!-- Cake Section -->
+    <section class="cake-section" id="cakeSection">
+      <div class="section-header">
+        <h2 class="section-title">A Cake Made Just for You</h2>
+        <p class="section-subtitle">Blow out the candles and make a wish</p>
+      </div>
+
+      <div class="cake-stage">
+        <div class="photo-frames-around" id="cakePhotoFrames"></div>
+
+        <div class="cake-wrapper">
+          <div class="cake" id="birthdayCake">
+            <!-- Top Tier -->
+            <div class="tier tier-3">
+              <div class="frosting"></div>
+              <div class="cake-body"></div>
+              <div class="decorations">
+                <span class="pearl"></span><span class="pearl"></span><span class="pearl"></span>
+                <span class="flower-tiny"></span><span class="flower-tiny"></span>
+              </div>
+            </div>
+            <!-- Middle Tier -->
+            <div class="tier tier-2">
+              <div class="frosting"></div>
+              <div class="cake-body"></div>
+              <div class="decorations">
+                <span class="pearl"></span><span class="pearl"></span><span class="pearl"></span><span class="pearl"></span>
+                <span class="flower-tiny"></span><span class="flower-tiny"></span><span class="flower-tiny"></span>
+              </div>
+            </div>
+            <!-- Bottom Tier -->
+            <div class="tier tier-1">
+              <div class="frosting"></div>
+              <div class="cake-body"></div>
+              <div class="cake-name" id="cakeName">Astha</div>
+              <div class="decorations">
+                <span class="pearl"></span><span class="pearl"></span><span class="pearl"></span>
+                <span class="pearl"></span><span class="pearl"></span>
+                <span class="flower-tiny"></span><span class="flower-tiny"></span>
+              </div>
+            </div>
+            <!-- Plate -->
+            <div class="cake-plate"></div>
+            <!-- Candles -->
+            <div class="candles" id="candles">
+              <div class="candle"><div class="flame"></div><div class="wick"></div><div class="smoke"></div></div>
+              <div class="candle"><div class="flame"></div><div class="wick"></div><div class="smoke"></div></div>
+              <div class="candle"><div class="flame"></div><div class="wick"></div><div class="smoke"></div></div>
+              <div class="candle"><div class="flame"></div><div class="wick"></div><div class="smoke"></div></div>
+              <div class="candle"><div class="flame"></div><div class="wick"></div><div class="smoke"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wish-area" id="wishArea">
+        <p class="wish-prompt">Make a wish...</p>
+        <button class="btn-wish" id="btnWish" aria-label="Make your wish">
+          Make Your Wish ✨
+        </button>
+      </div>
+
+      <div class="wish-result" id="wishResult" hidden>
+        <p class="wish-message">May every little wish in your heart find its way to you. ❤️</p>
+        <p class="wish-bday">Happy Birthday, <span id="wishName">Astha</span></p>
+      </div>
+    </section>
+
+    <!-- Photo Gallery -->
+    <section class="gallery-section" id="gallery">
+      <div class="section-header">
+        <h2 class="section-title">The Beautiful World of <span id="galleryName">Astha</span></h2>
+        <p class="section-subtitle">A little collection of moments that deserve to be remembered.</p>
+      </div>
+      <div class="masonry-gallery" id="masonryGallery"></div>
+    </section>
+
+    <!-- Polaroid Wall -->
+    <section class="polaroid-section" id="polaroids">
+      <div class="section-header">
+        <h2 class="section-title">Little Moments ❤️</h2>
+      </div>
+      <div class="polaroid-wall" id="polaroidWall"></div>
+    </section>
+
+    <!-- Memory Timeline -->
+    <section class="timeline-section" id="timeline">
+      <div class="section-header">
+        <h2 class="section-title">Our Little Memory Book</h2>
+      </div>
+      <div class="timeline" id="memoryTimeline"></div>
+    </section>
+
+    <!-- Photo Art Section -->
+    <section class="photo-art-section" id="photoArt">
+      <div class="section-header">
+        <h2 class="section-title">Made of a thousand little beautiful moments.</h2>
+      </div>
+      <div class="art-arrangements" id="artArrangements">
+        <div class="art-group heart-shape" id="heartShape"></div>
+        <div class="art-group circle-shape" id="circleShape"></div>
+      </div>
+    </section>
+
+    <!-- Instagram Style Grid -->
+    <section class="ig-section" id="instagram">
+      <div class="section-header">
+        <h2 class="section-title">From Her World ✨</h2>
+      </div>
+      <div class="ig-grid" id="igGrid"></div>
+      <p class="ig-more">There are so many more moments...</p>
+      <a class="btn-instagram" id="btnInstagram" href="#" target="_blank" rel="noopener noreferrer">
+        Visit Instagram ↗
+      </a>
+    </section>
+
+    <!-- Floating Photo Orbs -->
+    <section class="orbs-section" id="orbs">
+      <div class="orbs-container" id="orbsContainer"></div>
+    </section>
+
+    <!-- Birthday Message -->
+    <section class="message-section" id="message">
+      <div class="message-card">
+        <h2 class="message-heading">A Little Birthday Note</h2>
+        <p class="message-body" id="birthdayMessage"></p>
+      </div>
+    </section>
+
+    <!-- Why You Are Special -->
+    <section class="reasons-section" id="reasons">
+      <div class="section-header">
+        <h2 class="section-title">Why You Are Special</h2>
+      </div>
+      <div class="reasons-grid" id="reasonsGrid"></div>
+    </section>
+
+    <!-- Final Surprise -->
+    <section class="final-section" id="finalSurprise">
+      <p class="final-teaser">Before you go...</p>
+      <p class="final-sub">One last little surprise.</p>
+      <button class="btn-open" id="btnOpen" aria-label="Open the final surprise">
+        OPEN IT 💌
+      </button>
+
+      <div class="final-reveal" id="finalReveal" hidden>
+        <h2 class="final-name" id="finalName">Astha</h2>
+        <p class="final-line">May your life always be filled with beautiful moments...</p>
+        <p class="final-list">
+          more laughter,<br />
+          more adventures,<br />
+          more dreams,<br />
+          more reasons to smile.
+        </p>
+        <p class="final-bday">HAPPIEST BIRTHDAY ❤️</p>
+        <p class="final-sign">With lots of love,<br /><span id="finalFrom">Pratyush</span></p>
+      </div>
+    </section>
+
+    <!-- Replay & Back -->
+    <section class="end-section">
+      <button class="btn-replay" id="btnReplay">Experience it again ↻</button>
+      <a class="btn-back" id="btnBack" href="#">← Back to the Birthday Journey</a>
+    </section>
+  </main>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <button class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+    <button class="lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+    <button class="lb-next" id="lbNext" aria-label="Next photo">›</button>
+    <div class="lb-content">
+      <img id="lbImage" src="" alt="" />
+      <p class="lb-caption" id="lbCaption"></p>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>
