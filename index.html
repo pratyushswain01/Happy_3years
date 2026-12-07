@@ -225,6 +225,21 @@ img,canvas,iframe{max-width:100%}
  .chat-start{transition:none!important}
 }
 
+
+/* Conversation playback layout: a real scrollable chat viewport. */
+.chat-wall{display:flex!important;flex-direction:column!important;gap:14px!important;height:clamp(360px,62svh,650px)!important;min-height:360px!important;max-height:650px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-color:rgba(216,189,138,.55) transparent!important;scroll-behavior:smooth!important;align-items:stretch!important}
+.chat-wall::-webkit-scrollbar{width:5px}.chat-wall::-webkit-scrollbar-thumb{background:rgba(216,189,138,.5);border-radius:9px}
+.chat-bubble{flex:0 0 auto!important;opacity:0!important;visibility:hidden!important;transform:translateY(12px)!important;transition:opacity .45s ease,transform .45s ease,visibility .45s ease!important;display:block!important}
+.chat-bubble.message-visible{opacity:1!important;visibility:visible!important;transform:translateY(0)!important}
+.chat-typing{flex:0 0 auto;align-self:flex-start;margin:0 0 4px 3px}
+.chat-typing.show{display:flex!important}
+.chat-end-note{display:none!important}
+.chat-end-note.show{display:block!important}
+.chat-start:disabled{opacity:.65;cursor:wait}
+@media(max-width:700px){.chat-wall{height:58svh!important;min-height:340px!important;max-height:560px!important;padding:15px 11px!important}.chat-bubble{max-width:92%!important}}
+@media(min-width:701px){.chat-wall{height:min(64svh,650px)!important;min-height:420px!important}}
+@media(prefers-reduced-motion:reduce){.chat-bubble{transition:none!important;transform:none!important}.chat-wall{scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -264,7 +279,7 @@ I can't promise every day will be perfect. But I can say this: if life gives me 
 </div>
 <div class="chat-typing" id="chatTyping" aria-label="Typing"><i></i><i></i><i></i></div>
 <div class="chat-footer"><p class="chat-disclaimer">This is a little imagined conversation written from my side — not a real reply from you. Your feelings and your answer are yours, always.</p><div class="chat-footnote" id="chatStatus">A heartfelt message, arriving one bubble at a time…</div><button class="chat-start" id="chatStart" type="button">REPLAY OUR CONVERSATION ♡</button></div>
-<div class="chat-end-note show" id="chatEndNote"><h3>One last thing, love…</h3><p>I am sorry for the moments I made you feel unheard, hurt, or less cherished than you deserve. I don't expect you to forget it just because I've said sorry. I want to show you through patience, respect, softer words, and the way I treat you every day that I mean this apology. You never have to apologise just to make things easier for me. Your feelings matter. Take all the time you need; I'll listen without arguing or making excuses. I love you, and I want us to feel safe, understood, and happy with each other.</p><div class="chat-signoff">Forever yours. ♡</div></div>
+<div class="chat-end-note" id="chatEndNote"><h3>One last thing, love…</h3><p>I am sorry for the moments I made you feel unheard, hurt, or less cherished than you deserve. I don't expect you to forget it just because I've said sorry. I want to show you through patience, respect, softer words, and the way I treat you every day that I mean this apology. You never have to apologise just to make things easier for me. Your feelings matter. Take all the time you need; I'll listen without arguing or making excuses. I love you, and I want us to feel safe, understood, and happy with each other.</p><div class="chat-signoff">Forever yours. ♡</div></div>
 </div></div></div></section><section class="screen final"><div class="section-inner reveal"><div class="heart">♥</div><div class="kicker" style="margin-top:26px">07 · 12 · 2026</div><h2>My favourite<br><em>story is you.</em></h2><p>Three years ago, I met you.<br>Today, I'm still grateful that I did.<br>And tomorrow? I hope there's more of us.</p><button class="yes-forever" id="yesForever">YES, I AM YOURS… FOREVER ♡</button><button class="replay" id="replay">↗ Read our story again</button></div></section>
 </main><footer><span>MADE WITH LOVE · 07 DECEMBER 2026</span><span>THREE YEARS · STILL YOU · ALWAYS ♡</span></footer>
 <div class="celebration" id="celebration" role="dialog" aria-modal="true" aria-label="Forever celebration"><div class="celebration-inner"><div class="celebration-kicker">SHE SAID YES · LET'S CELEBRATE</div><div class="cake-scene" aria-hidden="true"><div class="cake-plate"></div><div class="cake-base"></div><div class="cake-icing"></div><div class="cake-sprinkles"></div><div class="cake-candle"></div><div class="cake-flame"></div></div><h2>One more wish.<br><em>One forever.</em></h2><p>Here's to all the little moments still waiting for us.<br>I'll keep choosing you, again and again. ♡</p><button class="celebrate-close" id="celebrateClose" type="button">KEEP OUR STORY GOING</button></div></div><div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Animated dot-art memory"><button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close photograph">×</button><div class="lightbox-count" id="lightboxCount">MEMORY 01 / 11</div><div class="lightbox-stage" id="memoryStage"><canvas id="memoryDots" aria-label="Photograph rendered as animated floating dots"></canvas><img id="memoryFinalImage" alt="Selected anniversary photograph in full resolution"></div><div class="lightbox-caption" id="lightboxCaption"></div><div class="lightbox-note" id="lightboxNote"></div></div>
@@ -308,34 +323,77 @@ document.getElementById('photoGrid').addEventListener('click',e=>{const card=e.t
 
 
 
-/* Responsive, defensive chat replay. Every element is checked before use. */
-const chatWall=document.getElementById('apologyChat');
-const chatStart=document.getElementById('chatStart');
-const chatStatus=document.getElementById('chatStatus');
-const chatEnd=document.getElementById('chatEndNote');
-let chatTimer=null,chatIndex=0,chatRunning=false;
-if(chatWall&&chatStart&&chatStatus&&chatEnd){
-  const chatMessages=Array.from(chatWall.querySelectorAll('.chat-bubble'));
-  chatMessages.forEach(el=>{el.style.opacity='1';el.style.transform='none';el.style.visibility='visible'});
-  chatEnd.classList.add('show');
-  chatStart.addEventListener('click',()=>{
-    if(chatRunning){clearInterval(chatTimer);chatRunning=false}
-    chatMessages.forEach(el=>{el.style.opacity='0';el.style.transform='translateY(9px)'});
-    chatEnd.classList.remove('show');chatIndex=0;chatRunning=true;chatStart.disabled=true;
-    chatStatus.textContent='A little conversation, from the heart…';
-    chatWall.scrollTo({top:0,behavior:'smooth'});
-    chatTimer=setInterval(()=>{
-      if(chatIndex>=chatMessages.length){
-        clearInterval(chatTimer);chatRunning=false;chatStart.disabled=false;
-        chatStatus.textContent='A promise I intend to keep.';chatEnd.classList.add('show');return;
-      }
-      const el=chatMessages[chatIndex++];
-      el.style.transition='opacity .45s ease, transform .45s ease';
-      el.style.opacity='1';el.style.transform='none';
-      chatWall.scrollTo({top:el.offsetTop-chatWall.offsetTop+chatWall.scrollTop,behavior:'smooth'});
-    },850);
-  });
-}
+/* WhatsApp-style conversation: auto-types once, scrolls inside the chat, and can replay. */
+(()=>{
+ const wall=document.getElementById('apologyChat');
+ const replay=document.getElementById('chatStart');
+ const status=document.getElementById('chatStatus');
+ const ending=document.getElementById('chatEndNote');
+ const typing=document.getElementById('chatTyping');
+ const section=document.querySelector('.apology-page');
+ if(!wall||!replay||!status||!ending||!section)return;
+ const bubbles=Array.from(wall.querySelectorAll('.chat-bubble'));
+ let timer=null,runId=0,started=false;
+ const setBubble=(el,visible)=>{
+   el.classList.toggle('message-visible',visible);
+   el.setAttribute('aria-hidden',visible?'false':'true');
+ };
+ bubbles.forEach(el=>setBubble(el,false));
+ ending.classList.remove('show');
+ replay.disabled=false;
+ replay.textContent='REPLAY OUR CONVERSATION ♡';
+ if(typing)typing.classList.remove('show');
+ function showNext(id,index){
+   if(id!==runId)return;
+   if(index>=bubbles.length){
+     if(typing)typing.classList.remove('show');
+     status.textContent='A promise I intend to keep.';
+     ending.classList.add('show');
+     replay.disabled=false;
+     replay.textContent='READ OUR CONVERSATION AGAIN ↻';
+     started=false;
+     return;
+   }
+   if(typing)typing.classList.add('show');
+   status.textContent='Typing…';
+   timer=setTimeout(()=>{
+     if(id!==runId)return;
+     if(typing)typing.classList.remove('show');
+     const bubble=bubbles[index];
+     setBubble(bubble,true);
+     status.textContent='A little conversation, from the heart…';
+     wall.scrollTo({top:Math.max(0,bubble.offsetTop-wall.offsetTop+wall.scrollTop-wall.clientHeight+ bubble.offsetHeight+22),behavior:'smooth'});
+     timer=setTimeout(()=>showNext(id,index+1),1050);
+   },520);
+ }
+ function replayChat(){
+   runId++;
+   const id=runId;
+   clearTimeout(timer);
+   started=true;
+   replay.disabled=true;
+   replay.textContent='OUR CONVERSATION…';
+   ending.classList.remove('show');
+   bubbles.forEach(el=>setBubble(el,false));
+   if(typing)typing.classList.remove('show');
+   wall.scrollTo({top:0,behavior:'smooth'});
+   status.textContent='A little message, just for you…';
+   timer=setTimeout(()=>showNext(id,0),550);
+ }
+ replay.addEventListener('click',replayChat);
+ /* Start when the reader reaches this chapter; do not depend on a desktop-only layout. */
+ if('IntersectionObserver' in window){
+   const observer=new IntersectionObserver(entries=>{
+     if(entries.some(entry=>entry.isIntersecting)){
+       observer.disconnect();
+       if(!started)replayChat();
+     }
+   },{threshold:0.12});
+   observer.observe(section);
+ }else{
+   setTimeout(()=>{if(!started)replayChat()},1200);
+ }
+})();
 /* Normal document scrolling: no hidden page-navigation JavaScript. */
 /* Cake, candlelight, confetti and floating hearts for the forever moment */
 const celebration=document.getElementById('celebration');function launchCelebration(){celebration.classList.add('show');for(let i=0;i<130;i++){const p=document.createElement('i');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.background=['#f0a9c1','#d8bd8a','#fff0e6','#a9c9bf','#dba4df'][i%5];p.style.setProperty('--fall',(3+Math.random()*3.5)+'s');p.style.setProperty('--drift',(Math.random()*180-90)+'px');p.style.animationDelay=(Math.random()*.9)+'s';celebration.appendChild(p)}for(let i=0;i<22;i++){const h=document.createElement('span');h.className='party-heart';h.textContent=['♡','♥','✦'][i%3];h.style.left=Math.random()*100+'%';h.style.setProperty('--side',(Math.random()*100-50)+'px');h.style.animationDelay=(Math.random()*2)+'s';celebration.appendChild(h)}document.body.style.overflow='hidden'}function closeCelebration(){celebration.classList.remove('show');celebration.querySelectorAll('.confetti-piece,.party-heart').forEach(el=>el.remove());document.body.style.overflow=''}document.getElementById('yesForever').addEventListener('click',launchCelebration);document.getElementById('celebrateClose').addEventListener('click',closeCelebration);celebration.addEventListener('click',e=>{if(e.target===celebration)closeCelebration()});
