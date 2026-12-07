@@ -168,6 +168,63 @@ img,canvas,iframe{max-width:100%}
 @media(max-width:700px){.chat-shell{width:100%}.chat-wall{max-height:58svh;padding:14px 10px}.chat-bubble{max-width:92%}.section-inner{width:min(100% - 32px,680px)}.photo-grid{grid-template-columns:1fr}.spotify-panel{max-width:calc(100vw - 20px)}}
 @media(min-width:701px) and (max-width:1100px){.section-inner{width:min(100% - 56px,900px)}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ── Responsive conversation redesign (CSS only; preserve all existing JS) ── */
+.apology-page{padding-block:clamp(76px,9vh,118px)!important}
+.apology-page>.section-inner,.apology-page .section-inner{width:min(100% - 36px,980px)!important;max-width:980px!important;margin-inline:auto!important}
+.apology-page .kicker{text-align:center}
+.apology-page .section-title{text-align:center;font-size:clamp(38px,6.2vw,70px);line-height:1.04;margin:16px auto 18px}
+.apology-page .section-copy{max-width:650px;font-size:clamp(14px,1.6vw,17px);line-height:1.85}
+.chat-shell{width:100%!important;max-width:900px!important;margin:clamp(24px,4vw,44px) auto 0!important;border:1px solid rgba(231,183,202,.28)!important;border-radius:26px!important;overflow:hidden!important;background:linear-gradient(150deg,#17121d 0%,#101a19 100%)!important;box-shadow:0 24px 90px rgba(0,0,0,.42),0 0 55px rgba(221,153,184,.07)!important}
+.chat-top{min-height:78px;padding:16px clamp(16px,3vw,28px)!important;background:linear-gradient(110deg,#30202e,#1b302b 75%)!important;border-bottom:1px solid rgba(231,183,202,.2)!important}
+.chat-avatar{width:48px!important;height:48px!important;flex:0 0 48px;border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 18px #0003}
+.chat-top-copy strong{font-size:clamp(14px,1.7vw,17px)!important}
+.chat-top-copy small{font-size:clamp(9px,1vw,11px)!important}
+.chat-wall{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:clamp(16px,3.4vw,34px)!important;gap:clamp(12px,1.7vw,18px)!important;background-color:#121b1a!important;background-image:radial-gradient(rgba(236,199,176,.10) .8px,transparent .8px),linear-gradient(145deg,rgba(242,181,201,.025),transparent 50%)!important;background-size:22px 22px,100% 100%!important}
+.chat-date{margin:0 auto 10px!important;padding:8px 14px!important;border:1px solid rgba(216,189,138,.2);background:rgba(216,189,138,.09)!important;color:#e6d2a8!important;font-size:9px!important}
+.chat-bubble{width:fit-content!important;max-width:min(78%,620px)!important;padding:clamp(12px,1.7vw,17px) clamp(14px,2vw,20px) 10px!important;border-radius:17px!important;box-shadow:0 8px 22px rgba(0,0,0,.15)!important;opacity:1;transform:none}
+.chat-bubble.him{background:linear-gradient(135deg,#315f50,#244d41)!important;border:1px solid rgba(174,220,190,.13);border-top-right-radius:5px!important}
+.chat-bubble.her{background:linear-gradient(135deg,#34313a,#292832)!important;border:1px solid rgba(255,255,255,.08);border-top-left-radius:5px!important}
+.chat-bubble p{font-size:clamp(13px,1.45vw,16px)!important;line-height:1.7!important;overflow-wrap:anywhere}
+.chat-bubble .chat-time{font-size:9px!important;margin-top:8px!important}
+.chat-footer{padding:clamp(18px,3vw,28px)!important;background:linear-gradient(115deg,#1b2926,#211a27)!important}
+.chat-disclaimer{max-width:650px!important;font-size:clamp(9px,1vw,11px)!important;line-height:1.8!important}
+.chat-footnote{font-size:clamp(10px,1.1vw,12px)!important}
+.chat-start{min-height:46px;padding:13px clamp(18px,3vw,28px)!important;font-size:clamp(9px,1vw,11px)!important;cursor:pointer;transition:transform .2s ease,background .2s ease}
+.chat-start:hover{transform:translateY(-2px);background:#326e59}
+.chat-end-note{padding:clamp(22px,4vw,38px)!important;background:radial-gradient(ellipse at top,#4b2a4038,transparent 65%),linear-gradient(140deg,#1b332d,#292033)!important}
+.chat-end-note h3{font-size:clamp(25px,3vw,34px)!important}
+.chat-end-note p{font-size:clamp(13px,1.4vw,16px)!important;line-height:1.9!important}
+.chat-signoff{font-size:clamp(23px,2.6vw,30px)!important}
+.spotify-dock{z-index:35!important;right:max(12px,env(safe-area-inset-right))!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
+@media(min-width:1100px){
+ .apology-page{padding-inline:32px!important}
+ .chat-shell{max-width:900px!important}
+ .chat-wall{padding:36px 44px!important}
+ .chat-bubble{max-width:72%!important}
+}
+@media(min-width:701px) and (max-width:1099px){
+ .apology-page .section-inner{width:min(100% - 56px,860px)!important}
+ .chat-wall{padding:24px!important}
+ .chat-bubble{max-width:82%!important}
+}
+@media(max-width:700px){
+ .apology-page{padding:84px 0 92px!important}
+ .apology-page>.section-inner,.apology-page .section-inner{width:calc(100% - 24px)!important}
+ .apology-page .section-title{font-size:clamp(36px,10vw,52px)!important}
+ .chat-shell{border-radius:20px!important;margin-top:24px!important}
+ .chat-top{padding:13px 14px!important;min-height:68px}
+ .chat-avatar{width:42px!important;height:42px!important;flex-basis:42px}
+ .chat-wall{padding:16px 11px!important;gap:12px!important}
+ .chat-bubble{max-width:91%!important;padding:12px 13px 9px!important}
+ .chat-bubble p{font-size:13px!important;line-height:1.65!important}
+ .chat-footer{padding:18px 14px!important}
+ .chat-end-note{padding:22px 16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .chat-start{transition:none!important}
+}
+
 </style>
 </head>
 <body>
