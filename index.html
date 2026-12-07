@@ -236,6 +236,17 @@ img,canvas,iframe{max-width:100%}
 .chat-typing i:nth-child(2){animation-delay:.18s}.chat-typing i:nth-child(3){animation-delay:.36s}
 @media(max-width:700px){.chat-wall{height:52svh!important;min-height:310px!important;max-height:500px!important;padding:16px 11px!important}}
 @media(min-width:701px){.chat-wall{height:clamp(420px,58vh,620px)!important}}
+
+/* Strictly hide unrevealed messages until the reader presses the conversation button. */
+#apologyChat .chat-bubble{opacity:0!important;visibility:hidden!important;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease,visibility .45s ease}
+#apologyChat .chat-bubble.chat-visible{opacity:1!important;visibility:visible!important;transform:none!important}
+#chatEndNote{display:none!important}
+#chatEndNote.show{display:block!important}
+#chatTyping{display:none!important}
+#chatTyping.show{display:flex!important}
+#apologyChat{height:clamp(330px,56vh,580px)!important;min-height:330px!important;max-height:580px!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin}
+#chatStart{min-width:min(100%,280px);min-height:48px}
+@media(max-width:700px){#apologyChat{height:52svh!important;min-height:300px!important;max-height:470px!important}}
 </style>
 </head>
 <body>
@@ -319,7 +330,7 @@ document.getElementById('photoGrid').addEventListener('click',e=>{const card=e.t
 
 
 
-/* WhatsApp-style live conversation: typing bubbles, own scroll area, replayable. */
+/* WhatsApp-style conversation: stays hidden until she chooses to read it. */
 const chatWall=document.getElementById('apologyChat');
 const chatStart=document.getElementById('chatStart');
 const chatStatus=document.getElementById('chatStatus');
@@ -330,27 +341,37 @@ if(chatWall&&chatStart&&chatStatus&&chatEnd){
  const typing=document.getElementById('chatTyping');
  const setTyping=show=>{if(typing)typing.classList.toggle('show',show)};
  const scrollLatest=()=>{chatWall.scrollTo({top:chatWall.scrollHeight,behavior:'smooth'})};
- const finishChat=()=>{clearInterval(chatTimer);chatRunning=false;setTyping(false);chatStart.disabled=false;chatStatus.textContent='A promise I intend to keep.';chatEnd.classList.add('show');scrollLatest()};
+ const resetChat=()=>{
+  if(chatTimer)clearTimeout(chatTimer);
+  chatRunning=false;chatIndex=0;setTyping(false);
+  chatMessages.forEach(el=>{el.classList.remove('chat-visible');el.style.setProperty('opacity','0','important');el.style.transform='translateY(12px)'});
+  chatEnd.classList.remove('show');chatStatus.textContent='Tap below when you are ready to read our conversation again…';
+  chatStart.disabled=false;chatStart.textContent='READ OUR CONVERSATION AGAIN ♡';
+  chatWall.scrollTop=0;
+ };
+ const finishChat=()=>{
+  chatRunning=false;setTyping(false);chatStart.disabled=false;
+  chatStatus.textContent='A promise I intend to keep.';
+  chatStart.textContent='READ OUR CONVERSATION AGAIN ♡';
+  chatEnd.classList.add('show');scrollLatest();
+ };
  const playChat=()=>{
-  if(chatTimer)clearInterval(chatTimer);
-  chatRunning=true;chatIndex=0;chatStart.disabled=true;chatEnd.classList.remove('show');
-  chatMessages.forEach(el=>{el.classList.remove('chat-visible');el.style.opacity='0';el.style.transform='translateY(12px)'});
-  chatWall.scrollTo({top:0,behavior:'smooth'});chatStatus.textContent='A little conversation, from the heart…';setTyping(true);
+  if(chatRunning)return;
+  resetChat();chatRunning=true;chatStart.disabled=true;
+  chatStart.textContent='OUR CONVERSATION IS UNFOLDING…';
+  chatStatus.textContent='A little conversation, from the heart…';
+  setTyping(true);
   const next=()=>{
    if(chatIndex>=chatMessages.length){finishChat();return}
    const el=chatMessages[chatIndex++];
-   setTyping(false);el.classList.add('chat-visible');el.style.opacity='1';el.style.transform='none';scrollLatest();
-   chatTimer=setTimeout(()=>{setTyping(true);chatTimer=setTimeout(next,620)},1050);
+   setTyping(false);el.classList.add('chat-visible');
+   el.style.setProperty('opacity','1','important');el.style.transform='none';scrollLatest();
+   chatTimer=setTimeout(()=>{setTyping(true);chatTimer=setTimeout(next,950)},1350);
   };
-  chatTimer=setTimeout(next,750);
+  chatTimer=setTimeout(next,1100);
  };
  chatStart.addEventListener('click',playChat);
- chatMessages.forEach(el=>{el.classList.remove('chat-visible');el.style.opacity='0';el.style.transform='translateY(12px)'});
- chatEnd.classList.remove('show');chatStart.disabled=false;
- if('IntersectionObserver'in window){
-  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();playChat()}},{threshold:.12});
-  observer.observe(chatWall);
- }else{playChat()}
+ resetChat();
 }
 /* Normal document scrolling: no hidden page-navigation JavaScript. */
 /* Cake, candlelight, confetti and floating hearts for the forever moment */
