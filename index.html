@@ -73,8 +73,8 @@ main,footer{position:relative;z-index:3}.screen{min-height:100svh;padding:110px 
 .spotify-heading small{font:12px var(--sans);color:#ead7e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spotify-heading a{font:9px var(--mono);letter-spacing:.1em;color:var(--rose);text-decoration:none}
 .spotify-equalizer{font-size:24px;color:#e5a6c0}
-.spotify-dock iframe{display:block;border:0;border-radius:12px;min-height:80px}
-@media(max-width:700px){.spotify-dock{right:10px;bottom:10px;width:min(340px,calc(100vw - 20px));padding:8px 10px 6px}.spotify-heading small{font-size:11px}}
+.spotify-dock iframe{display:block;border:0;border-radius:12px;min-height:152px}
+@media(max-width:700px){.spotify-dock{right:10px;bottom:10px;width:min(340px,calc(100vw - 20px));padding:8px 10px 6px}.spotify-heading small{font-size:11px}.spotify-dock iframe{min-height:152px}}
 
 /* The final portrait resolves into a genuinely sharp photograph. */
 .lightbox-stage{position:relative}
@@ -113,7 +113,7 @@ I can't promise every day will be perfect. But I can say this: if life gives me 
 <section class="screen final"><div class="section-inner reveal"><div class="heart">♥</div><div class="kicker" style="margin-top:26px">07 · 12 · 2026</div><h2>My favourite<br><em>story is you.</em></h2><p>Three years ago, I met you.<br>Today, I'm still grateful that I did.<br>And tomorrow? I hope there's more of us.</p><button class="replay" id="replay">↗ Read our story again</button></div></section>
 </main><footer><span>MADE WITH LOVE · 07 DECEMBER 2026</span><span>THREE YEARS · STILL YOU · ALWAYS ♡</span></footer>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Animated dot-art memory"><button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close photograph">×</button><div class="lightbox-count" id="lightboxCount">MEMORY 01 / 11</div><div class="lightbox-stage" id="memoryStage"><canvas id="memoryDots" aria-label="Photograph rendered as animated floating dots"></canvas><img id="memoryFinalImage" alt="Selected anniversary photograph in full resolution"></div><div class="lightbox-caption" id="lightboxCaption"></div><div class="lightbox-note" id="lightboxNote"></div></div>
-<aside class="spotify-dock" aria-label="Rotating Hindi romantic mashup soundtrack"><div class="spotify-heading"><span class="spotify-equalizer">♫</span><span><strong>OUR LOVE MIX · SHUFFLED</strong><small id="spotifyTrackName">A new romantic mashup every visit</small></span><a id="spotifyOpen" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><iframe id="spotifyPlayer" title="Hindi romantic mashup on Spotify" src="" width="100%" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></aside>
+<aside class="spotify-dock" aria-label="Continuous Hindi romantic and Bollywood mashup playlist"><div class="spotify-heading"><span class="spotify-equalizer">♫</span><span><strong>OUR LOVE MIX · NONSTOP</strong><small>Hindi romantic songs & Bollywood mashups</small></span></div><iframe id="spotifyPlayer" title="Continuous Hindi romantic and Bollywood mashup playlist" src="https://open.spotify.com/embed/playlist/4tEOJpngTdD7NTIjWDoLjq?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></aside>
 <script>
 (()=>{'use strict';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -158,13 +158,6 @@ const hc=document.getElementById('hearts'),hx=hc.getContext('2d');let motes=[];f
 /* Spotify handles playback in its official embedded player. Playback starts only when the visitor presses Play in the Spotify player. */
 })();
 
-/* Choose a different Hindi romantic mashup on every fresh visit. */
-(()=>{const mixes=[
-{id:'3kh8fESuofNFXo7uasUtfp',name:'Love Mashup 2026 · DJ Raahul Pai'},
-{id:'6Hna145cHhf9a2njXXZI6x',name:'Valentines Mashup 2026'},
-{id:'0QiBHlvZezlptBcQnJbUPe',name:'Promise Of Love Mashup'},
-{id:'4IlM3cT0US7HYXwl6tNxhd',name:'Emraan Hashmi Mashup · DJ Raahul Pai'},
-{id:'6A4v5aqFTKR9ClTq31JVly',name:'Valentine Mashup 2022'}
-];let previous='';try{previous=localStorage.getItem('anniversary-last-mix')||''}catch(e){}let choices=mixes.filter(m=>m.id!==previous);if(!choices.length)choices=mixes;const picked=choices[Math.floor(Math.random()*choices.length)];try{localStorage.setItem('anniversary-last-mix',picked.id)}catch(e){}const player=document.getElementById('spotifyPlayer'),name=document.getElementById('spotifyTrackName'),open=document.getElementById('spotifyOpen');if(player){player.src='https://open.spotify.com/embed/track/'+picked.id+'?utm_source=generator&theme=0';player.title='Play '+picked.name+' on Spotify'}if(name)name.textContent=picked.name;if(open)open.href='https://open.spotify.com/track/'+picked.id})();
+/* Spotify playlist embed: once the visitor presses Play, Spotify advances through the playlist automatically. */
 </script>
 </body></html>
