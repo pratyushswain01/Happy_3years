@@ -247,6 +247,16 @@ img,canvas,iframe{max-width:100%}
 #apologyChat{height:clamp(330px,56vh,580px)!important;min-height:330px!important;max-height:580px!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin}
 #chatStart{min-width:min(100%,280px);min-height:48px}
 @media(max-width:700px){#apologyChat{height:52svh!important;min-height:300px!important;max-height:470px!important}}
+
+/* Hard containment: messages and typing indicator scroll inside the chat window. */
+#apologyChat{display:flex!important;flex-direction:column!important;align-items:stretch!important;box-sizing:border-box!important;width:100%!important;height:clamp(340px,56vh,560px)!important;min-height:0!important;max-height:560px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;scroll-behavior:smooth!important;position:relative!important}
+#apologyChat>.chat-date{flex:0 0 auto!important}
+#apologyChat>.chat-bubble{flex:0 0 auto!important;width:fit-content!important;min-width:0!important;max-width:min(84%,520px)!important;position:relative!important}
+#apologyChat>.chat-typing{position:sticky!important;bottom:0!important;z-index:2!important;flex:0 0 auto!important;width:max-content!important;min-height:34px!important;margin-top:4px!important}
+.chat-shell{min-width:0!important;overflow:hidden!important}
+.chat-footer,.chat-end-note{position:relative!important;z-index:1!important}
+@media(max-width:700px){#apologyChat{height:52svh!important;min-height:300px!important;max-height:460px!important;padding:14px 10px!important}#apologyChat>.chat-bubble{max-width:94%!important}}
+@media(min-width:701px){#apologyChat{height:clamp(390px,56vh,600px)!important;max-height:600px!important}}
 </style>
 </head>
 <body>
@@ -283,8 +293,9 @@ I can't promise every day will be perfect. But I can say this: if life gives me 
 <div class="chat-bubble her"><p>That is what matters to me. Please let your actions match your words.</p><span class="chat-time">now</span></div>
 <div class="chat-bubble him"><p>They will. And if I get something wrong, I want to hear you instead of becoming defensive. You deserve patience, honesty, and respect.</p><span class="chat-time">now ✓✓</span></div>
 <div class="chat-bubble him"><p>I love the little world we have made in these three years. I do not want pride to speak louder than love. I want to keep learning how to love you better.</p><span class="chat-time">now ✓✓</span></div>
-</div>
 <div class="chat-typing" id="chatTyping" aria-label="Typing"><i></i><i></i><i></i></div>
+</div>
+
 <div class="chat-footer"><p class="chat-disclaimer">This is a little imagined conversation written from my side — not a real reply from you. Your feelings and your answer are yours, always.</p><div class="chat-footnote" id="chatStatus">A heartfelt message, arriving one bubble at a time…</div><button class="chat-start" id="chatStart" type="button">REPLAY OUR CONVERSATION ♡</button></div>
 <div class="chat-end-note show" id="chatEndNote"><h3>One last thing, love…</h3><p>I am sorry for the moments I made you feel unheard, hurt, or less cherished than you deserve. I don't expect you to forget it just because I've said sorry. I want to show you through patience, respect, softer words, and the way I treat you every day that I mean this apology. You never have to apologise just to make things easier for me. Your feelings matter. Take all the time you need; I'll listen without arguing or making excuses. I love you, and I want us to feel safe, understood, and happy with each other.</p><div class="chat-signoff">Forever yours. ♡</div></div>
 </div></div></div></section><section class="screen final"><div class="section-inner reveal"><div class="heart">♥</div><div class="kicker" style="margin-top:26px">07 · 12 · 2026</div><h2>My favourite<br><em>story is you.</em></h2><p>Three years ago, I met you.<br>Today, I'm still grateful that I did.<br>And tomorrow? I hope there's more of us.</p><button class="yes-forever" id="yesForever">YES, I AM YOURS… FOREVER ♡</button><button class="replay" id="replay">↗ Read our story again</button></div></section>
@@ -330,7 +341,7 @@ document.getElementById('photoGrid').addEventListener('click',e=>{const card=e.t
 
 
 
-/* WhatsApp-style conversation: stays hidden until she chooses to read it. */
+/* WhatsApp-style conversation: every bubble and typing cue stays inside chat window. */
 const chatWall=document.getElementById('apologyChat');
 const chatStart=document.getElementById('chatStart');
 const chatStatus=document.getElementById('chatStatus');
@@ -339,39 +350,30 @@ let chatTimer=null,chatIndex=0,chatRunning=false;
 if(chatWall&&chatStart&&chatStatus&&chatEnd){
  const chatMessages=Array.from(chatWall.querySelectorAll('.chat-bubble'));
  const typing=document.getElementById('chatTyping');
- const setTyping=show=>{if(typing)typing.classList.toggle('show',show)};
- const scrollLatest=()=>{chatWall.scrollTo({top:chatWall.scrollHeight,behavior:'smooth'})};
+ const scrollLatest=()=>requestAnimationFrame(()=>{chatWall.scrollTop=chatWall.scrollHeight});
  const resetChat=()=>{
-  if(chatTimer)clearTimeout(chatTimer);
-  chatRunning=false;chatIndex=0;setTyping(false);
+  if(chatTimer)clearTimeout(chatTimer);chatRunning=false;chatIndex=0;
+  if(typing)typing.classList.remove('show');
   chatMessages.forEach(el=>{el.classList.remove('chat-visible');el.style.setProperty('opacity','0','important');el.style.transform='translateY(12px)'});
   chatEnd.classList.remove('show');chatStatus.textContent='Tap below when you are ready to read our conversation again…';
-  chatStart.disabled=false;chatStart.textContent='READ OUR CONVERSATION AGAIN ♡';
-  chatWall.scrollTop=0;
+  chatStart.disabled=false;chatStart.textContent='READ OUR CONVERSATION AGAIN ♡';chatWall.scrollTop=0;
  };
  const finishChat=()=>{
-  chatRunning=false;setTyping(false);chatStart.disabled=false;
-  chatStatus.textContent='A promise I intend to keep.';
-  chatStart.textContent='READ OUR CONVERSATION AGAIN ♡';
-  chatEnd.classList.add('show');scrollLatest();
+  chatRunning=false;if(typing)typing.classList.remove('show');chatStart.disabled=false;
+  chatStatus.textContent='A promise I intend to keep.';chatStart.textContent='READ OUR CONVERSATION AGAIN ♡';chatEnd.classList.add('show');
  };
  const playChat=()=>{
-  if(chatRunning)return;
-  resetChat();chatRunning=true;chatStart.disabled=true;
-  chatStart.textContent='OUR CONVERSATION IS UNFOLDING…';
-  chatStatus.textContent='A little conversation, from the heart…';
-  setTyping(true);
+  if(chatRunning)return;resetChat();chatRunning=true;chatStart.disabled=true;
+  chatStart.textContent='OUR CONVERSATION IS UNFOLDING…';chatStatus.textContent='A little conversation, from the heart…';
   const next=()=>{
    if(chatIndex>=chatMessages.length){finishChat();return}
-   const el=chatMessages[chatIndex++];
-   setTyping(false);el.classList.add('chat-visible');
-   el.style.setProperty('opacity','1','important');el.style.transform='none';scrollLatest();
-   chatTimer=setTimeout(()=>{setTyping(true);chatTimer=setTimeout(next,950)},1350);
+   const el=chatMessages[chatIndex++];if(typing)typing.classList.remove('show');
+   el.classList.add('chat-visible');el.style.setProperty('opacity','1','important');el.style.transform='none';scrollLatest();
+   chatTimer=setTimeout(()=>{if(typing)typing.classList.add('show');scrollLatest();chatTimer=setTimeout(next,950)},1350);
   };
-  chatTimer=setTimeout(next,1100);
+  if(typing)typing.classList.add('show');scrollLatest();chatTimer=setTimeout(next,1100);
  };
- chatStart.addEventListener('click',playChat);
- resetChat();
+ chatStart.addEventListener('click',playChat);resetChat();
 }
 /* Normal document scrolling: no hidden page-navigation JavaScript. */
 /* Cake, candlelight, confetti and floating hearts for the forever moment */
