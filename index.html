@@ -154,6 +154,20 @@ footer{display:flex!important;position:relative!important}
 .chat-end-note.show{display:block!important}
 @media(min-width:900px){.chat-wall{max-height:620px!important;padding:26px 28px!important}.chat-bubble{max-width:76%!important}.chat-bubble p{font-size:15px!important}}
 @media(max-width:700px){.chat-wall{max-height:58svh!important;padding:15px 11px!important}.chat-bubble{max-width:92%!important}.chat-bubble p{font-size:12px!important}}
+
+/* Device-independent layout and controls */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;overflow-x:hidden;scroll-behavior:smooth}
+body{width:100%;min-width:0;overflow-x:hidden}
+img,canvas,iframe{max-width:100%}
+.photo-grid{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.chat-shell{width:min(820px,100%);margin-inline:auto}
+.chat-wall{width:100%;max-height:min(620px,62svh);overflow:auto;overscroll-behavior:contain}
+.chat-bubble{max-width:min(78%,560px);overflow-wrap:anywhere}
+.spotify-dock{z-index:30;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:700px){.chat-shell{width:100%}.chat-wall{max-height:58svh;padding:14px 10px}.chat-bubble{max-width:92%}.section-inner{width:min(100% - 32px,680px)}.photo-grid{grid-template-columns:1fr}.spotify-panel{max-width:calc(100vw - 20px)}}
+@media(min-width:701px) and (max-width:1100px){.section-inner{width:min(100% - 56px,900px)}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -237,11 +251,34 @@ document.getElementById('photoGrid').addEventListener('click',e=>{const card=e.t
 
 
 
-/* Replay the already-visible conversation with a gentle bubble-by-bubble animation. */
-const chatMessages=Array.from(chatWall.querySelectorAll('.chat-bubble'));
-function replayChat(){if(chatRunning){clearInterval(chatTimer);chatRunning=false}chatMessages.forEach(el=>{el.style.opacity='0';el.style.transform='translateY(9px)'});chatEnd.classList.remove('show');chatIndex=0;chatRunning=true;chatStart.disabled=true;chatStatus.textContent='A little conversation, from the heart…';chatWall.scrollTo({top:0,behavior:'smooth'});chatTimer=setInterval(()=>{if(chatIndex>=chatMessages.length){clearInterval(chatTimer);chatRunning=false;chatStart.disabled=false;chatStatus.textContent='A promise I intend to keep.';chatEnd.classList.add('show');return}const el=chatMessages[chatIndex++];el.style.transition='opacity .45s ease, transform .45s ease';el.style.opacity='1';el.style.transform='none';chatWall.scrollTo({top:el.offsetTop-chatWall.offsetTop+chatWall.scrollTop,behavior:'smooth'})},850)}
-chatStart.addEventListener('click',replayChat);
-
+/* Responsive, defensive chat replay. Every element is checked before use. */
+const chatWall=document.getElementById('apologyChat');
+const chatStart=document.getElementById('chatStart');
+const chatStatus=document.getElementById('chatStatus');
+const chatEnd=document.getElementById('chatEndNote');
+let chatTimer=null,chatIndex=0,chatRunning=false;
+if(chatWall&&chatStart&&chatStatus&&chatEnd){
+  const chatMessages=Array.from(chatWall.querySelectorAll('.chat-bubble'));
+  chatMessages.forEach(el=>{el.style.opacity='1';el.style.transform='none';el.style.visibility='visible'});
+  chatEnd.classList.add('show');
+  chatStart.addEventListener('click',()=>{
+    if(chatRunning){clearInterval(chatTimer);chatRunning=false}
+    chatMessages.forEach(el=>{el.style.opacity='0';el.style.transform='translateY(9px)'});
+    chatEnd.classList.remove('show');chatIndex=0;chatRunning=true;chatStart.disabled=true;
+    chatStatus.textContent='A little conversation, from the heart…';
+    chatWall.scrollTo({top:0,behavior:'smooth'});
+    chatTimer=setInterval(()=>{
+      if(chatIndex>=chatMessages.length){
+        clearInterval(chatTimer);chatRunning=false;chatStart.disabled=false;
+        chatStatus.textContent='A promise I intend to keep.';chatEnd.classList.add('show');return;
+      }
+      const el=chatMessages[chatIndex++];
+      el.style.transition='opacity .45s ease, transform .45s ease';
+      el.style.opacity='1';el.style.transform='none';
+      chatWall.scrollTo({top:el.offsetTop-chatWall.offsetTop+chatWall.scrollTop,behavior:'smooth'});
+    },850);
+  });
+}
 /* Normal document scrolling: no hidden page-navigation JavaScript. */
 /* Cake, candlelight, confetti and floating hearts for the forever moment */
 const celebration=document.getElementById('celebration');function launchCelebration(){celebration.classList.add('show');for(let i=0;i<130;i++){const p=document.createElement('i');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.background=['#f0a9c1','#d8bd8a','#fff0e6','#a9c9bf','#dba4df'][i%5];p.style.setProperty('--fall',(3+Math.random()*3.5)+'s');p.style.setProperty('--drift',(Math.random()*180-90)+'px');p.style.animationDelay=(Math.random()*.9)+'s';celebration.appendChild(p)}for(let i=0;i<22;i++){const h=document.createElement('span');h.className='party-heart';h.textContent=['♡','♥','✦'][i%3];h.style.left=Math.random()*100+'%';h.style.setProperty('--side',(Math.random()*100-50)+'px');h.style.animationDelay=(Math.random()*2)+'s';celebration.appendChild(h)}document.body.style.overflow='hidden'}function closeCelebration(){celebration.classList.remove('show');celebration.querySelectorAll('.confetti-piece,.party-heart').forEach(el=>el.remove());document.body.style.overflow=''}document.getElementById('yesForever').addEventListener('click',launchCelebration);document.getElementById('celebrateClose').addEventListener('click',closeCelebration);celebration.addEventListener('click',e=>{if(e.target===celebration)closeCelebration()});
